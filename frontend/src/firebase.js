@@ -22,14 +22,25 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId
+);
+
+const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
+export const db = app ? getFirestore(app) : null;
 export const googleProvider = new GoogleAuthProvider();
+
+const requireAuth = () => {
+    if (!auth) {
+        throw new Error("Firebase is not configured. Add the VITE_FIREBASE_* values to frontend/.env to enable sign-in.");
+    }
+    return auth;
+};
 
 export const loginWithGoogle = async () => {
     try {
-        const result = await signInWithPopup(auth, googleProvider);
+        const result = await signInWithPopup(requireAuth(), googleProvider);
         return result.user;
     } catch (error) {
         console.error("Login failed:", error);
@@ -37,9 +48,9 @@ export const loginWithGoogle = async () => {
     }
 };
 
-export const signUpWithEmail = (email, password) => createUserWithEmailAndPassword(auth, email, password);
-export const loginWithEmail = (email, password) => signInWithEmailAndPassword(auth, email, password);
-export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+export const signUpWithEmail = (email, password) => createUserWithEmailAndPassword(requireAuth(), email, password);
+export const loginWithEmail = (email, password) => signInWithEmailAndPassword(requireAuth(), email, password);
+export const resetPassword = (email) => sendPasswordResetEmail(requireAuth(), email);
 export const updateUserProfile = (user, data) => updateProfile(user, data);
 
-export const logout = () => signOut(auth);
+export const logout = () => signOut(requireAuth());

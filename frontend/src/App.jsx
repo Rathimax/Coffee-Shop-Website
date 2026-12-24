@@ -10,7 +10,7 @@ import CartDrawer from './components/CartDrawer'
 import AccountDrawer from './components/AccountDrawer'
 import AdminDashboard from './components/AdminDashboard'
 import AdminRoute from './components/AdminRoute'
-import { auth } from './firebase'
+import { auth, firebaseConfigured } from './firebase'
 import { onAuthStateChanged } from 'firebase/auth'
 import { cartService } from './services/cartService'
 
@@ -27,6 +27,11 @@ function App() {
 
   // 1. Auth State Listener
   React.useEffect(() => {
+    if (!firebaseConfigured) {
+      setAuthLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthLoading(false);
