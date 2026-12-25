@@ -2,6 +2,7 @@ import React from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import CoffeeHero from './components/CoffeeHero'
+import DrinkFinder from './components/DrinkFinder'
 import MenuSection from './components/MenuSection'
 import AboutSection from './components/AboutSection'
 import LoginModal from './components/LoginModal'
@@ -196,7 +197,7 @@ function App() {
     }
   };
 
-  const checkout = async () => {
+  const checkout = async ({ fulfillmentType = 'PICKUP', deliveryAddress = '' } = {}) => {
     if (!user) {
       setShowLoginModal(true);
       return;
@@ -205,10 +206,16 @@ function App() {
 
     try {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8081';
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const taxAmount = subtotal * 0.1;
       const orderData = {
         userEmail: user.email,
         items: cart,
-        totalAmount: cart.reduce((acc, item) => acc + (item.price * item.quantity), 0)
+        fulfillmentType,
+        deliveryAddress,
+        subtotal,
+        taxAmount,
+        totalAmount: subtotal + taxAmount,
       };
 
       const res = await fetch(`${apiUrl}/api/orders/${user.uid}`, {
@@ -218,16 +225,17 @@ function App() {
       });
 
       if (res.ok) {
+        const placedOrder = await res.json();
         setCart([]);
         localStorage.removeItem('beige_beans_cart');
-        alert("Order placed successfully! Thank you for your purchase. ☕");
-        setIsCartOpen(false);
+        return placedOrder;
       } else {
         throw new Error("Failed to place order");
       }
     } catch (err) {
       console.error("Checkout failed:", err);
       alert("Something went wrong with your order. Please try again.");
+      return null;
     }
   };
 
@@ -270,6 +278,11 @@ function App() {
               user={user} 
               onOrderRequired={() => setShowLoginModal(true)} 
               onAddToCart={addToCart}
+            />
+            <DrinkFinder
+              onAddToCart={addToCart}
+              onOrderRequired={() => setShowLoginModal(true)}
+              user={user}
             />
             <AboutSection />
             <footer id="contact" className="site-footer" style={{

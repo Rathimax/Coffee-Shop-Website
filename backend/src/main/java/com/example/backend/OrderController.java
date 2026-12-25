@@ -27,6 +27,19 @@ public class OrderController {
 
     @PostMapping("/{userId}")
     public Order placeOrder(@PathVariable String userId, @RequestBody Order order) {
+        if (order.getItems() == null || order.getItems().isEmpty()) {
+            throw new IllegalArgumentException("An order must contain at least one item.");
+        }
+        String fulfillmentType = order.getFulfillmentType();
+        if (fulfillmentType == null || fulfillmentType.isBlank()) {
+            fulfillmentType = "PICKUP";
+            order.setFulfillmentType(fulfillmentType);
+        }
+        if ("DELIVERY".equalsIgnoreCase(fulfillmentType) &&
+                (order.getDeliveryAddress() == null || order.getDeliveryAddress().isBlank())) {
+            throw new IllegalArgumentException("A delivery address is required.");
+        }
+
         // Validate and deduct stock for each item in the order
         if (order.getItems() != null) {
             for (CartItem item : order.getItems()) {

@@ -1,10 +1,38 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import ReceiptPrinter from './ReceiptPrinter';
 
 const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onCheckout }) => {
   const drawerRef = useRef(null);
   const overlayRef = useRef(null);
   const itemsRef = useRef([]);
+  const [fulfillmentType, setFulfillmentType] = useState('PICKUP');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
+
+  useEffect(() => {
+    if (cart.length > 0) setPlacedOrder(null);
+  }, [cart.length]);
+
+  const handleCheckout = async () => {
+    if (fulfillmentType === 'DELIVERY' && !deliveryAddress.trim()) {
+      setCheckoutError('Add a delivery address to continue.');
+      return;
+    }
+    setCheckoutError('');
+    setIsCheckingOut(true);
+    try {
+      const order = await onCheckout({
+        fulfillmentType,
+        deliveryAddress: fulfillmentType === 'DELIVERY' ? deliveryAddress.trim() : '',
+      });
+      if (order) setPlacedOrder(order);
+    } finally {
+      setIsCheckingOut(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -146,8 +174,17 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
           </button>
         </div>
 
+        {placedOrder ? (
+          <div className="cart-order-confirmation">
+            <ReceiptPrinter
+              order={placedOrder}
+              dashboardUrl={`${window.location.origin}/admin?pickupOrder=${encodeURIComponent(placedOrder.id)}`}
+            />
+            <button className="receipt-done-button" type="button" onClick={onClose}>Done</button>
+          </div>
+        ) : <>
         {/* Cart Items */}
-        <div style={{ 
+        <div className="cart-drawer-body" style={{
           flex: 1, 
           overflowY: 'auto', 
           padding: '20px',
@@ -195,6 +232,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
             cart.map((item, index) => (
               <div 
                 key={item.id || `cart-item-${index}`}
+                className="cart-receipt-item"
                 ref={el => {
                   if (el) itemsRef.current[index] = el;
                   else itemsRef.current[index] = null;
@@ -297,7 +335,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
 
         {/* Footer / Summary */}
         {cart.length > 0 && (
-          <div style={{ 
+          <div className="cart-receipt-summary" style={{
             padding: '40px 30px', 
             background: 'white', 
             borderTop: '1px solid rgba(186, 171, 146, 0.2)',
@@ -305,6 +343,21 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
             zIndex: 2,
             boxShadow: '0 -20px 40px rgba(0,0,0,0.03)'
           }}>
+            <div className="fulfillment-picker" role="group" aria-label="Choose delivery or pickup">
+              <button type="button" className={fulfillmentType === 'PICKUP' ? 'selected' : ''} onClick={() => { setFulfillmentType('PICKUP'); setCheckoutError(''); }}>
+                Pickup <span>Collect in store</span>
+              </button>
+              <button type="button" className={fulfillmentType === 'DELIVERY' ? 'selected' : ''} onClick={() => { setFulfillmentType('DELIVERY'); setCheckoutError(''); }}>
+                Delivery <span>Bring it to you</span>
+              </button>
+            </div>
+            {fulfillmentType === 'DELIVERY' && (
+              <label className="delivery-address-field">
+                Delivery address
+                <textarea value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Street, city, postal code" rows={2} />
+              </label>
+            )}
+            {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', opacity: 0.5, fontSize: '0.6rem' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }}>SUBTOTAL</span>
@@ -328,7 +381,8 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
             </div>
 
             <button 
-              onClick={onCheckout}
+              onClick={handleCheckout}
+              disabled={isCheckingOut}
               style={{
               width: '100%',
               padding: '10px',
@@ -352,7 +406,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
               e.currentTarget.style.boxShadow = '0 4px 12px rgba(163, 119, 100, 0.2)';
             }}
             >
-              Begin Checkout
+              {isCheckingOut ? 'Placing order…' : `Place ${fulfillmentType === 'PICKUP' ? 'Pickup' : 'Delivery'} Order`}
             </button>
             <div style={{ 
               display: 'flex',
@@ -390,6 +444,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
             </p>
           </div>
         )}
+        </>}
       </div>
     </>
   );

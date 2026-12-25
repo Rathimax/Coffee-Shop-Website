@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { logout } from '../firebase';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -342,6 +343,8 @@ const CountTypeInfo = () => {
 };
 
 const AdminDashboard = () => {
+  const [searchParams] = useSearchParams();
+  const scannedPickupOrderId = searchParams.get('pickupOrder');
   const [activeTab, setActiveTab] = useState('analytics');
   const [stats, setStats] = useState({
     monthlyVisits: 0,
@@ -424,6 +427,7 @@ const AdminDashboard = () => {
       order.userEmail.toLowerCase().includes(orderSearchQuery.toLowerCase());
     return matchesStatus && matchesSearch;
   });
+  const scannedPickupOrder = orders.find(order => order.id === scannedPickupOrderId);
 
   const filteredMenu = menu.filter(item => {
     const matchesCat = menuCatFilter === 'ALL' || item.category === menuCatFilter;
@@ -434,6 +438,13 @@ const AdminDashboard = () => {
   });
 
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8081';
+
+  useEffect(() => {
+    if (scannedPickupOrderId) {
+      setActiveTab('orders');
+      setOrderSearchQuery(scannedPickupOrderId);
+    }
+  }, [scannedPickupOrderId]);
 
   useEffect(() => {
     // Simple entrance animation via CSS — no GSAP on sidebar/main to keep it clean
@@ -1051,13 +1062,30 @@ const AdminDashboard = () => {
                 </div>
               </div>
             </header>
+
+            {scannedPickupOrderId && (
+              <section className="pickup-order-scan-ticket" aria-live="polite">
+                <div>
+                  <span className="pickup-order-scan-kicker">SCANNED PICKUP ORDER</span>
+                  <h2>{scannedPickupOrder ? `Order #${scannedPickupOrder.id.slice(-6).toUpperCase()}` : 'Loading pickup order…'}</h2>
+                </div>
+                {scannedPickupOrder ? (
+                  <pre>{[
+                    'PICKUP ORDER',
+                    `Order: #${scannedPickupOrder.id.slice(-6).toUpperCase()}`,
+                    ...(scannedPickupOrder.items || []).map(item => `${item.quantity} × ${item.name}`),
+                    `TOTAL: $${Number(scannedPickupOrder.totalAmount || 0).toFixed(2)}`,
+                  ].join('\n')}</pre>
+                ) : <p>Waiting for the order details to arrive from the order list…</p>}
+              </section>
+            )}
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '20px' }}>
               {filteredOrders.length === 0 ? (
                 <p style={{ opacity: 0.5, fontStyle: 'italic', gridColumn: '1/-1', textAlign: 'center', padding: '40px' }}>No orders matching the current filter criteria.</p>
               ) : (
                 filteredOrders.map(order => (
-                  <div key={order.id} style={cmsCardStyle}>
+                  <div key={order.id} style={{ ...cmsCardStyle, ...(order.id === scannedPickupOrderId ? { outline: '3px solid #a37764', outlineOffset: '2px' } : {}) }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', paddingBottom: '15px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
                       <div>
                         <strong style={{ display: 'block', fontSize: '1.1rem', color: 'var(--primary)', fontFamily: 'var(--font-serif)' }}>Order #{order.id.slice(-6).toUpperCase()}</strong>
@@ -1079,6 +1107,7 @@ const AdminDashboard = () => {
                     
                     <div style={{ marginBottom: '20px' }}>
                       <p style={{ fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '10px' }}>Customer: <span style={{fontWeight: 'normal', opacity: 0.8}}>{order.userEmail}</span></p>
+                      <p className="admin-order-fulfillment"><strong>{order.fulfillmentType === 'DELIVERY' ? 'Delivery' : 'Pickup'}</strong>{order.deliveryAddress ? ` · ${order.deliveryAddress}` : ''}</p>
                       <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '0.88rem', opacity: 0.9 }}>
                         {order.items.map((item, i) => (
                           <li key={i} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
