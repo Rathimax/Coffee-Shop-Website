@@ -25,6 +25,7 @@ const AboutSection = () => {
         <section
             id="about"
             ref={sectionRef}
+            className="about-section"
             style={{
                 padding: '0px 5% 100px',
                 background: 'var(--background)',
@@ -33,7 +34,7 @@ const AboutSection = () => {
                 overflow: 'hidden'
             }}
         >
-            <div ref={textRef} style={{ maxWidth: '800px', margin: '0 auto' }}>
+            <div ref={textRef} className="about-copy" style={{ maxWidth: '800px', margin: '0 auto' }}>
                 <h2 style={{ fontSize: '3rem', marginBottom: '30px', color: 'var(--foreground)' }}>
                     Our <span style={{ color: 'var(--primary)' }}>Story</span>
                 </h2>

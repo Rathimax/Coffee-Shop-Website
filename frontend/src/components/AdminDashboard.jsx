@@ -750,15 +750,15 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--background)', color: 'var(--foreground)' }}>
+    <div className="admin-layout" style={{ display: 'flex', minHeight: '100vh', background: 'var(--background)', color: 'var(--foreground)' }}>
       {/* Sidebar */}
-      <aside ref={sidebarRef} style={sidebarStyle}>
+      <aside ref={sidebarRef} className="admin-sidebar" style={sidebarStyle}>
         <div style={{ marginBottom: '60px' }}>
           <h2 style={{ fontSize: '1.8rem', fontFamily: 'var(--font-serif)', color: 'var(--primary)', marginBottom: '5px' }}>Beige & Beans</h2>
           <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '2px', opacity: 0.5 }}>Owner Dashboard</p>
         </div>
         
-        <nav style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <nav className="admin-navigation" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <TabButton 
             active={activeTab === 'analytics'} 
             onClick={() => setActiveTab('analytics')}
@@ -790,7 +790,7 @@ const AdminDashboard = () => {
       </aside>
 
       {/* Main Content */}
-      <main ref={mainRef} style={{ flexGrow: 1, marginLeft: '300px', padding: '60px 80px', overflowX: 'hidden', maxWidth: 'calc(100vw - 300px)' }}>
+      <main ref={mainRef} className="admin-main" style={{ flexGrow: 1, marginLeft: '300px', padding: '60px 80px', overflowX: 'hidden', maxWidth: 'calc(100vw - 300px)' }}>
         {activeTab === 'analytics' ? (
           <div>
             <header style={{ marginBottom: '40px' }}>

@@ -55,6 +55,7 @@ const MenuSection = ({ searchQuery, user, onOrderRequired, onAddToCart }) => {
     <section 
       id="menu"
       ref={sectionRef}
+      className="menu-section"
       style={{
         padding: '80px 5% 10px',
         background: 'var(--background)',

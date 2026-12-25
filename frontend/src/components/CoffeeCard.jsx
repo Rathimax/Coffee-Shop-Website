@@ -18,12 +18,13 @@ const CoffeeCard = ({ item, index, user, onOrderRequired, onAddToCart }) => {
   };
 
   // Smart Aspect Ratio Logic: Fluctuates height based on index to create Pinterest masonry effect
-  const aspectRatios = ['130%', '160%', '110%', '145%'];
+  const isNarrowScreen = window.innerWidth <= 600;
+  const aspectRatios = isNarrowScreen ? ['110%', '120%', '105%', '115%'] : ['130%', '160%', '110%', '145%'];
   const imagePaddingTop = aspectRatios[index % aspectRatios.length];
 
   // Deterministic height calculation for CSS Grid Masonry
   const getGridSpan = () => {
-    const baseWidth = 260; // Reduced for smaller columns
+    const baseWidth = isNarrowScreen ? (window.innerWidth - 56) / 2 : 260;
     const imageRatio = parseFloat(aspectRatios[index % aspectRatios.length]) / 100;
     const padding = 26; // Reduced padding/margins
     const textHeight = 75; // Reduced approx height of text content
@@ -115,7 +116,7 @@ const CoffeeCard = ({ item, index, user, onOrderRequired, onAddToCart }) => {
             transform: (isHovered || isSoldOut) ? 'translateY(0)' : 'translateY(-10px)',
             transition: 'all 0.3s ease',
           }}>
-            <span style={{ 
+            <span className="coffee-card-category" style={{
               fontSize: '0.7rem', 
               background: isSoldOut ? 'rgba(217, 48, 37, 0.9)' : 'rgba(255,255,255,0.9)', 
               backdropFilter: 'blur(5px)',
@@ -132,6 +133,7 @@ const CoffeeCard = ({ item, index, user, onOrderRequired, onAddToCart }) => {
           {/* Pinterest-style Save/Order Button */}
           {!isSoldOut && (
             <button 
+              className="coffee-card-order"
               onClick={handleOrder}
               style={{
                 alignSelf: 'flex-end',

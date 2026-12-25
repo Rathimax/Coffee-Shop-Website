@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -9,6 +9,7 @@ const CoffeeHero = () => {
     const heroRef = useRef(null);
     const contentRef = useRef(null);
     const videoRef = useRef(null);
+    const [videoPlaying, setVideoPlaying] = useState(false);
 
     useGSAP(() => {
         const tl = gsap.timeline();
@@ -52,6 +53,7 @@ const CoffeeHero = () => {
         <section
             id="home"
             ref={heroRef}
+            className="coffee-hero"
             style={{
                 height: '100vh',
                 width: '100vw',
@@ -65,12 +67,32 @@ const CoffeeHero = () => {
             }}
         >
             {/* Background Video */}
+            <img
+                src="/hero-poster.jpg"
+                alt=""
+                aria-hidden="true"
+                style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    zIndex: -2,
+                }}
+            />
             <video
                 ref={videoRef}
+                className="hero-background-video"
                 autoPlay
                 muted
                 loop
                 playsInline
+                controls={false}
+                disablePictureInPicture
+                aria-hidden="true"
+                onPlaying={() => setVideoPlaying(true)}
+                onPause={() => setVideoPlaying(false)}
+                onError={() => setVideoPlaying(false)}
                 style={{
                     position: 'absolute',
                     top: 0,
@@ -79,6 +101,9 @@ const CoffeeHero = () => {
                     height: '100%',
                     objectFit: 'cover',
                     zIndex: -2,
+                    opacity: videoPlaying ? 1 : 0,
+                    transition: 'opacity 250ms ease',
+                    pointerEvents: 'none',
                 }}
             >
                 <source src="/hero-video.mp4" type="video/mp4" />
@@ -100,7 +125,8 @@ const CoffeeHero = () => {
             <div className="hero-section-blend" />
 
             <div 
-                ref={contentRef} 
+                ref={contentRef}
+                className="coffee-hero-content"
                 style={{ 
                     maxWidth: '850px', 
                     padding: '20px',
@@ -108,7 +134,7 @@ const CoffeeHero = () => {
                     zIndex: 2
                 }}
             >
-                <h1 style={{
+                <h1 className="coffee-hero-title" style={{
                     fontSize: 'clamp(3.5rem, 10vw, 7rem)',
                     fontFamily: 'var(--font-serif)',
                     marginBottom: '24px',
@@ -121,7 +147,7 @@ const CoffeeHero = () => {
                 }}>
                     Wake up to <br /> <span style={{ color: 'var(--accent)', fontStyle: 'italic', fontWeight: '400' }}>Pure Elegance</span>
                 </h1>
-                <p style={{
+                <p className="coffee-hero-copy" style={{
                     fontSize: 'clamp(1.1rem, 2.5vw, 1.5rem)',
                     marginBottom: '48px',
                     color: '#ffffff',
@@ -134,7 +160,7 @@ const CoffeeHero = () => {
                 }}>
                     Experience the finest artisan coffee, roasted to perfection and brewed with passion in every cup.
                 </p>
-                <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
+                <div className="coffee-hero-actions" style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
                     <button style={{
                         background: 'var(--primary)',
                         color: 'white',

@@ -51,6 +51,7 @@ const CreatorModal = ({ isOpen, onClose }) => {
     return (
         <div
             ref={overlayRef}
+            className="creator-overlay"
             onClick={onClose}
             style={{
                 position: 'fixed',
@@ -70,6 +71,7 @@ const CreatorModal = ({ isOpen, onClose }) => {
         >
             <div
                 ref={contentRef}
+                className="creator-dialog"
                 onClick={(e) => e.stopPropagation()}
                 style={{
                     width: '90%',

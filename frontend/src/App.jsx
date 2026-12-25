@@ -272,7 +272,7 @@ function App() {
               onAddToCart={addToCart}
             />
             <AboutSection />
-            <footer style={{
+            <footer id="contact" className="site-footer" style={{
               padding: '30px 5%',
               background: 'var(--sidebar)',
               color: 'var(--foreground)',

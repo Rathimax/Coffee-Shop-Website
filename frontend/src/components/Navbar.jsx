@@ -63,9 +63,10 @@ const NavLink = ({ href, children, onClick }) => {
   );
 };
 
-const NavIcon = ({ children, onClick, style }) => (
+const NavIcon = ({ children, onClick, style, ariaLabel }) => (
   <button 
     onClick={onClick}
+    aria-label={ariaLabel}
     style={{
       background: 'none',
       border: 'none',
@@ -97,6 +98,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
   const searchInputRef = useRef(null);
   const badgeRef = useRef(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useGSAP(() => {
     // Initial entrance
@@ -204,6 +206,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
   return (
     <nav
       ref={navRef}
+      className="site-nav"
       style={{
         position: 'fixed',
         top: '10px',
@@ -226,7 +229,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
       }}
     >
       {/* Brand Logo */}
-      <div style={{ 
+      <div className="site-brand" style={{
         fontSize: '1.4rem', 
         fontWeight: 'bold', 
         color: 'white', 
@@ -239,7 +242,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
       </div>
 
       {/* Nav Links */}
-      <ul className="nav-links" style={{ 
+      <ul className={`nav-links${isMobileMenuOpen ? ' is-open' : ''}`} style={{
         display: 'flex', 
         gap: 'clamp(15px, 3vw, 40px)', 
         fontWeight: '500', 
@@ -249,21 +252,30 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
         margin: 0,
         padding: 0
       }}>
-        <NavLink href="#home" onClick={(e) => scrollToSection(e, '#home')}>Home</NavLink>
-        <NavLink href="#menu" onClick={(e) => scrollToSection(e, '#menu')}>Menu</NavLink>
-        <NavLink href="#about" onClick={(e) => scrollToSection(e, '#about')}>About</NavLink>
-        <NavLink href="#contact" onClick={(e) => scrollToSection(e, '#contact')}>Contact</NavLink>
+        <NavLink href="#home" onClick={(e) => { scrollToSection(e, '#home'); setIsMobileMenuOpen(false); }}>Home</NavLink>
+        <NavLink href="#menu" onClick={(e) => { scrollToSection(e, '#menu'); setIsMobileMenuOpen(false); }}>Menu</NavLink>
+        <NavLink href="#about" onClick={(e) => { scrollToSection(e, '#about'); setIsMobileMenuOpen(false); }}>About</NavLink>
+        <NavLink href="#contact" onClick={(e) => { scrollToSection(e, '#contact'); setIsMobileMenuOpen(false); }}>Contact</NavLink>
       </ul>
 
       {/* Action Icons */}
       <div 
         ref={actionIconsRef}
-        className="action-icons" 
+        className={`action-icons${isSearching ? ' searching' : ''}`}
         style={{ display: 'flex', gap: '8px', justifySelf: 'end', alignItems: 'center' }}
       >
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMobileMenuOpen}
+          onClick={() => setIsMobileMenuOpen(open => !open)}
+        >
+          {isMobileMenuOpen ? '×' : '☰'}
+        </button>
         {/* Expanding Search Container */}
         <div 
-          className="search-container"
+          className={`search-container${isSearching ? ' is-open' : ''}`}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -274,7 +286,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
             transition: 'background 0.3s'
           }}
         >
-          <NavIcon onClick={() => setIsSearching(!isSearching)} style={{ flexShrink: 0 }}>
+          <NavIcon onClick={() => setIsSearching(!isSearching)} ariaLabel="Search menu" style={{ flexShrink: 0 }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -343,7 +355,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
                 </button>
             </div>
           ) : (
-            <NavIcon onClick={onLoginClick}>
+            <NavIcon onClick={onLoginClick} ariaLabel="Sign in or create an account">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
@@ -353,7 +365,7 @@ const Navbar = ({ searchQuery, setSearchQuery, user, onLoginClick, onAccountClic
         </div>
 
         <div className="bag-icon">
-          <NavIcon onClick={onCartClick} style={{ position: 'relative' }}>
+          <NavIcon onClick={onCartClick} ariaLabel={`Open shopping bag${cartCount ? `, ${cartCount} items` : ''}`} style={{ position: 'relative' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 6V5a4 4 0 0 1 8 0v1" />
               <path d="M5 6h14l-1 14H6L5 6z" />

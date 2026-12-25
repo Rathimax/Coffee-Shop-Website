@@ -131,6 +131,7 @@ const AccountDrawer = ({ isOpen, onClose, user }) => {
       {/* Drawer */}
       <div 
         ref={drawerRef}
+        className="account-drawer"
         style={{
           position: 'fixed',
           top: 0,
@@ -148,7 +149,7 @@ const AccountDrawer = ({ isOpen, onClose, user }) => {
         }}
       >
         {/* Header */}
-        <div style={{ 
+        <div className="account-drawer-header" style={{
           padding: '40px 40px 30px', 
           borderBottom: '1px solid rgba(0,0,0,0.05)',
           display: 'flex',
@@ -179,6 +180,7 @@ const AccountDrawer = ({ isOpen, onClose, user }) => {
         {/* Content */}
         <div 
           ref={contentRef}
+          className="account-drawer-content"
           style={{ 
             flex: 1, 
             overflowY: 'auto', 

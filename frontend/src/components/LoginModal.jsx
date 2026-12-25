@@ -77,6 +77,7 @@ const LoginModal = ({ isOpen, onClose }) => {
   return (
     <div 
       ref={overlayRef}
+      className="auth-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -94,6 +95,7 @@ const LoginModal = ({ isOpen, onClose }) => {
     >
       <div 
         ref={modalRef}
+        className="auth-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: 'rgba(241, 240, 229, 0.9)',

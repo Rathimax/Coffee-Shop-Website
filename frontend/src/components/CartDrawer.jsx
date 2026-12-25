@@ -70,6 +70,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
       {/* Drawer */}
       <div 
         ref={drawerRef}
+        className="cart-drawer"
         style={{
           position: 'fixed',
           top: 0,
@@ -96,7 +97,7 @@ const CartDrawer = ({ isOpen, onClose, cart, updateQuantity, removeFromCart, onC
         }} />
 
         {/* Header */}
-        <div style={{ 
+        <div className="cart-drawer-header" style={{
           padding: '40px 30px 20px', 
           borderBottom: '1px solid rgba(186, 171, 146, 0.2)',
           display: 'flex',

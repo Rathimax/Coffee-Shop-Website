@@ -42,6 +42,7 @@ const AuthDetailsForm = ({ isOpen, user, onComplete }) => {
   return (
     <div 
       ref={overlayRef}
+      className="profile-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -58,6 +59,7 @@ const AuthDetailsForm = ({ isOpen, user, onComplete }) => {
     >
       <div 
         ref={modalRef}
+        className="profile-dialog"
         style={{
           background: 'var(--background)',
           padding: '48px',
